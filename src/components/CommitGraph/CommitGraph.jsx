@@ -2,7 +2,7 @@ import { Stage, Layer, Text, Line, Group } from "react-konva";
 import AnimatedNode from "../animations/AnimatedNodes";
 import AnimatedLine from "../animations/AnimatedLine";
 import styled, { useTheme } from "styled-components";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import Reset from "../ResetButton/Reset";
 
 const Controls = styled.div`
@@ -35,9 +35,68 @@ const ControlButton = styled.button`
   }
 `;
 
+const EmptyGraph = styled.div`
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-align: center;
+  padding: 1.5rem;
+  color: ${(props) => props.theme.textSecondary};
+  pointer-events: none;
+
+  svg {
+    width: 40px;
+    height: 40px;
+    opacity: 0.5;
+    margin-bottom: 0.25rem;
+  }
+
+  p {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: ${(props) => props.theme.text};
+  }
+
+  small {
+    font-size: 0.78rem;
+    max-width: 240px;
+    line-height: 1.5;
+  }
+
+  code {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.72rem;
+    background: ${(props) => props.theme.surfaceAlt};
+    color: ${(props) => props.theme.primary};
+    padding: 0.05rem 0.3rem;
+    border-radius: 4px;
+  }
+`;
+
 function CommitGraph({ commits, branches, HEAD }) {
   const theme = useTheme();
   const stageRef = useRef(null);
+  const containerRef = useRef(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+
+  // Keep the Konva Stage matched to its container instead of a fixed 500x500.
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const update = () => {
+      setSize({ width: el.clientWidth, height: el.clientHeight });
+    };
+    update();
+
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // Map branch names to unique colors from the theme
   const branchNames = Object.keys(branches || {});
@@ -121,16 +180,28 @@ function CommitGraph({ commits, branches, HEAD }) {
   });
 
   return (
-    <div style={{ position: "relative", height: "100%", width: "100%" }}>
+    <div ref={containerRef} style={{ position: "relative", height: "100%", width: "100%" }}>
       <Controls>
         <ControlButton onClick={resetView}>Center View</ControlButton>
         <Reset />
       </Controls>
 
+      {commitList.length === 0 && (
+        <EmptyGraph>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="6" r="3" />
+            <circle cx="12" cy="18" r="3" />
+            <path d="M12 9v6" />
+          </svg>
+          <p>No commits yet</p>
+          <small>Run <code>git init</code> then <code>git add</code> and <code>git commit</code> to see the graph grow.</small>
+        </EmptyGraph>
+      )}
+
       <Stage
         ref={stageRef}
-        width={500}
-        height={500}
+        width={size.width}
+        height={size.height}
         draggable
         scaleX={stageState.scale}
         scaleY={stageState.scale}

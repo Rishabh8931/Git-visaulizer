@@ -1,7 +1,7 @@
 import { Circle } from "react-konva";
 import { useEffect, useState } from "react";
 
-function AnimatedNode({ x, y, color, stroke,strokeWidht }) {
+function AnimatedNode({ x, y, color, stroke, strokeWidth }) {
   const [scale, setScale] = useState(0);
 
   useEffect(() => {
@@ -9,26 +9,28 @@ function AnimatedNode({ x, y, color, stroke,strokeWidht }) {
     return () => clearTimeout(timeout);
   }, []);
 
-
-
   return (
     <Circle
-    onMouseEnter={(e) => {
-  e.target.scale({ x: 1.3, y: 1.3 });
-}}
-onMouseLeave={(e) => {
-  e.target.scale({ x: 1, y: 1 });
-}}
+      onMouseEnter={(e) => {
+        e.target.scale({ x: 1.3, y: 1.3 });
+        e.target.getStage().container().style.cursor = "pointer";
+      }}
+      onMouseLeave={(e) => {
+        e.target.scale({ x: 1, y: 1 });
+        e.target.getStage().container().style.cursor = "default";
+      }}
       x={x}
       y={y}
       radius={12}
       fill={color}
       scaleX={scale}
       scaleY={scale}
-      draggable = {false}
+      draggable={false}
       stroke={stroke}
-      strokeWidth={strokeWidht}
-      
+      strokeWidth={strokeWidth}
+      shadowColor={color}
+      shadowBlur={8}
+      shadowOpacity={0.4}
     />
   );
 }

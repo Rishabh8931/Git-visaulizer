@@ -2,6 +2,7 @@ import { useRef, useEffect, useState, useMemo } from "react";
 import styled from "styled-components";
 import { parseCommand } from "../../utils/commandParser.js";
 import { getItem, setItem } from "../../utils/localStorage.js";
+import { showToast } from "../../utils/toast.js";
 
 const Container = styled.div`
   display: flex;
@@ -33,7 +34,7 @@ const Dot = styled.span`
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: ${(props) => props.color};
+  background: ${(props) => props.$color};
 `;
 
 const ScrollArea = styled.div`
@@ -54,13 +55,14 @@ const HistoryLine = styled.div`
   margin-bottom: 0.25rem;
   white-space: pre-wrap;
   word-break: break-all;
-  opacity: ${(props) => (props.isCommand ? 1 : 0.8)};
-  color: ${(props) => (props.isError ? props.theme.accent : props.isSuccess ? props.theme.success : "inherit")};
+  opacity: ${(props) => (props.$isCommand ? 1 : 0.85)};
+  color: ${(props) => (props.$isError ? props.theme.accent : props.$isSuccess ? props.theme.success : "inherit")};
   user-select: text;
-  cursor: ${(props) => (props.isHash ? 'copy' : 'text')};
-  
+  cursor: ${(props) => (props.$isHash ? 'copy' : 'text')};
+  border-radius: 4px;
+
   &:hover {
-    background: ${(props) => props.isHash ? props.theme.border + '33' : 'transparent'};
+    background: ${(props) => props.$isHash ? props.theme.border + '55' : 'transparent'};
   }
 `;
 
